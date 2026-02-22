@@ -1,0 +1,106 @@
+-- CONFIG
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- EVITA DUPLICAR GUI
+if playerGui:FindFirstChild("AdminGUI") then
+    playerGui.AdminGUI:Destroy()
+end
+
+-- GUI PRINCIPAL
+local gui = Instance.new("ScreenGui")
+gui.Name = "AdminGUI"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 400, 0, 500)
+frame.Position = UDim2.new(0.5, -200, 0.5, -250)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+frame.Parent = gui
+
+-- BOTÃO FECHAR
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0, 100, 0, 50)
+closeButton.Position = UDim2.new(1, -110, 0, 10)
+closeButton.Text = "Fechar"
+closeButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeButton.Parent = frame
+
+-- SCROLL FRAME PARA BOTÕES
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, -20, 1, -70)
+scroll.Position = UDim2.new(0, 10, 0, 60)
+scroll.CanvasSize = UDim2.new(0,0,0,1500)
+scroll.ScrollBarThickness = 10
+scroll.BackgroundTransparency = 1
+scroll.Parent = frame
+
+-- Layout vertical dos botões
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0,5)
+layout.Parent = scroll
+
+-- LISTA DE NOMES DOS BOTÕES
+local nomesDosBotoes = {
+    "Ban Player", "Kick Player", "Fly", "God Mode", "Speed Boost",
+    "Invisible", "Teleport", "Spawn Item", "Reset", "NoClip",
+    "Change Gravity", "Unlock Doors", "Money Hack", "Unlock Skins", "Freeze",
+    "Spawn Vehicle", "Super Jump", "ESP", "Chat Admin", "Give Tool",
+    "Remove Tool", "Heal", "Spawn NPC", "Weather Control", "Time Control",
+    "Block Chat", "Auto Farm", "Unlock Achievements", "Random Effect", "Teleport All"
+}
+
+-- CRIANDO BOTÕES COM NOMES DIFERENTES
+for i, nome in ipairs(nomesDosBotoes) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -10, 0, 50)
+    btn.Text = nome
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.Parent = scroll
+
+    -- EXEMPLO DE FUNÇÃO DO BOTÃO
+    btn.MouseButton1Click:Connect(function()
+        print(nome.." clicado!")
+    end)
+end
+
+-- FUNÇÃO FECHAR
+local bola
+closeButton.MouseButton1Click:Connect(function()
+    gui.Enabled = false
+
+    -- CRIAR BOLA
+    bola = Instance.new("Part")
+    bola.Size = Vector3.new(5,5,5)
+    bola.Shape = Enum.PartType.Ball
+    bola.Color = Color3.fromRGB(0, 255, 0)
+    bola.Anchored = false
+    bola.CanCollide = true
+    bola.Position = player.Character and (player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position + Vector3.new(0,5,0) or Vector3.new(0,5,0)) or Vector3.new(0,5,0)
+    bola.Parent = workspace
+
+    local click = Instance.new("ClickDetector")
+    click.Parent = bola
+
+    -- REABRIR GUI AO CLICAR NA BOLA
+    click.MouseClick:Connect(function()
+        gui.Enabled = true
+        bola:Destroy()
+    end)
+
+    -- Permitir mover a bola com o mouse
+    local bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(400000,400000,400000)
+    bodyVelocity.Velocity = Vector3.new(0,0,0)
+    bodyVelocity.Parent = bola
+
+    local mouse = player:GetMouse()
+    game:GetService("RunService").RenderStepped:Connect(function()
+        if bola and bola.Parent then
+            bodyVelocity.Velocity = (mouse.Hit.Position - bola.Position) * 5
+        end
+    end)
+end)
